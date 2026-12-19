@@ -1211,7 +1211,6 @@ pub fn share(ctx: &Context, share: &Share) -> String {
             ("Share Difficulty", grouped(share.share_difficulty)),
             ("Grin Difficulty", grouped(share.grin_difficulty)),
             ("Fees (GRIN)", grin(share.fees)),
-            ("Finder Reward (GRIN)", grin(Some(share.finder_value))),
             ("Time", utc(share.timestamp)),
         ],
     );

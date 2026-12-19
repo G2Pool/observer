@@ -374,7 +374,6 @@ fn populate_archive(path: &Path) {
     let tx = conn.transaction().unwrap();
     let mut winning = fixture::share(0xabc, None, 1_234);
     winning.grin_difficulty = 56_789;
-    winning.finder_value = 60_000_000_000;
     winning.is_block = true;
     db::insert_share(&tx, &winning).unwrap();
     db::insert_share(&tx, &fixture::share(0xdef, Some(0xabc), 44)).unwrap();
@@ -382,18 +381,19 @@ fn populate_archive(path: &Path) {
     let mut block = fixture::block(0xabc, 11, Some(64.0));
     block.status = db::BlockStatus::Pending;
     db::insert_block(&tx, &block).unwrap();
+    let finder_reward = 60_000_000_000;
     db::record_payouts(
         &tx,
         &block.work_id,
         0,
-        winning.finder_value,
+        finder_reward,
         1,
         &[
             db::Payout {
                 work_id: block.work_id.clone(),
                 row_index: 0,
                 account: block.finder_account.clone(),
-                payable: winning.finder_value,
+                payable: finder_reward,
                 forfeited: 0,
                 verdict_code: 0,
                 verdict_reason: "finder reward".into(),
@@ -589,6 +589,7 @@ async fn pool_api_updates_the_observer_archive_and_public_http_cache() {
     upstream.set_share(&tip, 123);
     let finder = winner.account.clone();
     let miner = fixture::account(0xdef);
+    let finder_reward = 59_000_000_000u64;
     let payout_path = format!("/v1/block/{}/payouts", winner.work_id);
     upstream.set(
         &payout_path,
@@ -596,7 +597,7 @@ async fn pool_api_updates_the_observer_archive_and_public_http_cache() {
         json!({
             "work_id": winner.work_id, "fees": 13, "total_reward": 60_000_000_013u64,
             "winners_count": 2, "payouts": [
-                {"row_index": 0, "account": finder, "payable": winner.finder_value, "forfeited": 0,
+                {"row_index": 0, "account": finder, "payable": finder_reward, "forfeited": 0,
                  "verdict_code": 0, "verdict_reason": "finder reward"},
                 {"row_index": 1, "account": miner, "payable": 1_000_000_013u64, "forfeited": 0,
                  "verdict_code": 0, "verdict_reason": "payable"},
@@ -679,7 +680,7 @@ async fn pool_api_updates_the_observer_archive_and_public_http_cache() {
     assert_eq!(block["fees"], 13);
     assert_eq!(block["total_reward"], 60_000_000_013u64);
     assert_eq!(block["winners_count"], 2);
-    assert_eq!(block["payouts"][0]["payable"], winner.finder_value);
+    assert_eq!(block["payouts"][0]["payable"], finder_reward);
     assert_eq!(block["payouts"][2]["forfeited"], 20);
     assert_eq!(
         block["payouts"][2]["verdict_reason"],

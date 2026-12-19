@@ -61,7 +61,6 @@ pub fn share(num: u64, parent: Option<u64>, difficulty: u64) -> crate::db::Share
         is_block: false,
         is_main: false,
         fees: Some(0),
-        finder_value: 59_000_000_000,
         segment: crate::db::RoundSegment {
             complete: true,
             ratio: Some(0.0),

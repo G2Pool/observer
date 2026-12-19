@@ -428,7 +428,7 @@ async fn unavailable_or_invalid_payouts_remain_eligible_for_retry() {
     let payout = json!({
         "work_id": winner.work_id, "fees": 0, "total_reward": 60_000_000_000u64,
         "winners_count": 2, "payouts": [
-            {"row_index": 0, "account": winner.account, "payable": winner.finder_value,
+            {"row_index": 0, "account": winner.account, "payable": 59_000_000_000u64,
              "forfeited": 0, "verdict_code": 0, "verdict_reason": "finder reward"},
             {"row_index": 1, "account": fixture::account(123), "payable": 1_000_000_000,
              "forfeited": 0, "verdict_code": 0, "verdict_reason": "payable"},
@@ -497,7 +497,7 @@ async fn payout_errors_leave_the_tip_visible_and_other_payouts_progress() {
         winner.is_block = true;
         winner.anchor_height = 9 + id;
         upstream.set_share(&winner, 110 + id);
-        let row = json!({"row_index": 0, "account": winner.account, "payable": winner.finder_value,
+        let row = json!({"row_index": 0, "account": winner.account, "payable": 59_000_000_000u64,
             "forfeited": 0, "verdict_code": 0, "verdict_reason": "finder reward"});
         let payouts = match id {
             1 => json!([row, {

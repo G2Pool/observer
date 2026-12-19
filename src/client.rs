@@ -493,7 +493,6 @@ pub struct Share {
     pub is_block: bool,
     pub grin_hash: String,
     pub fees: Option<u64>,
-    pub finder_value: u64,
 }
 
 #[derive(Clone, Debug, Deserialize)]

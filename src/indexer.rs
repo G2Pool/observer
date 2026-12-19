@@ -320,9 +320,7 @@ impl Indexer {
         }
 
         let finder_matches = payout.payouts.first().is_some_and(|row| {
-            row.account == share.account
-                && row.payable == share.finder_value
-                && row.verdict_code == 0
+            row.account == share.account && row.payable > 0 && row.verdict_code == 0
         });
         let mut winners = HashSet::new();
         let total = payout
@@ -613,7 +611,6 @@ impl From<client::Share> for StagedShare {
                 is_block: row.is_block,
                 is_main: false,
                 fees: row.fees,
-                finder_value: row.finder_value,
                 segment: RoundSegment::default(),
             },
         }

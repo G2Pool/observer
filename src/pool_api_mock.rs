@@ -84,7 +84,6 @@ impl MockPool {
                 "timestamp": share.timestamp, "share_difficulty": share.share_difficulty,
                 "grin_difficulty": share.grin_difficulty, "account": share.account,
                 "is_block": share.is_block, "grin_hash": id(grin_hash), "fees": share.fees,
-                "finder_value": share.finder_value,
             }),
         );
     }

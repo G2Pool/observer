@@ -27,7 +27,6 @@ pub struct Share {
     pub is_block: bool,
     pub is_main: bool,
     pub fees: Option<u64>,
-    pub finder_value: u64,
     #[serde(skip)]
     pub segment: RoundSegment,
 }
@@ -161,7 +160,7 @@ pub struct Archive {
 }
 
 const SHARE_COLUMNS: &str = "work_id, height, parent_id, uncles_json, anchor_height, anchor_hash,
-    timestamp, share_difficulty, grin_difficulty, account, is_block, is_main, fees, finder_value,
+    timestamp, share_difficulty, grin_difficulty, account, is_block, is_main, fees,
     prev_block_id, round_work, round_ratio, round_complete";
 const BLOCK_COLUMNS: &str = "work_id, grin_height, grin_hash, finder_account, effort_pct,
     total_reward, fees, winners_count, timestamp, status,
@@ -193,7 +192,6 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
             is_block INTEGER NOT NULL CHECK (is_block IN (0, 1)),
             is_main INTEGER NOT NULL CHECK (is_main IN (0, 1)),
             fees INTEGER CHECK (fees >= 0),
-            finder_value INTEGER NOT NULL CHECK (finder_value >= 0),
             prev_block_id TEXT,
             round_work REAL NOT NULL CHECK (round_work >= 0),
             round_ratio REAL CHECK (round_ratio >= 0),
@@ -599,8 +597,7 @@ fn get_share(row: &Row<'_>) -> rusqlite::Result<Share> {
         is_block: row.get(10)?,
         is_main: row.get(11)?,
         fees: optional_unsigned(row, 12)?,
-        finder_value: unsigned(row, 13)?,
-        segment: get_segment(row, 14)?,
+        segment: get_segment(row, 13)?,
     })
 }
 
@@ -791,13 +788,13 @@ pub fn insert_share(tx: &Transaction<'_>, share: &Share) -> rusqlite::Result<()>
     // bits as signed integers, and all difficulty arithmetic happens in Rust.
     tx.prepare_cached(
         "INSERT INTO shares (work_id, height, parent_id, uncles_json, anchor_height, anchor_hash,
-         timestamp, share_difficulty, grin_difficulty, account, is_block, is_main, fees, finder_value,
+         timestamp, share_difficulty, grin_difficulty, account, is_block, is_main, fees,
          prev_block_id, round_work, round_ratio, round_complete)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12, ?13, ?14, ?15, ?16, ?17)",
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 0, ?12, ?13, ?14, ?15, ?16)",
     )?.execute(params![
         share.work_id, sql_integer(share.height)?, share.parent_id, uncles, sql_integer(share.anchor_height)?, share.anchor_hash,
         share.timestamp, share.share_difficulty.cast_signed(), share.grin_difficulty.cast_signed(), share.account, share.is_block,
-        share.fees.map(sql_integer).transpose()?, sql_integer(share.finder_value)?,
+        share.fees.map(sql_integer).transpose()?,
         share.segment.prev_block_id, share.segment.work, share.segment.ratio, share.segment.complete
     ])?;
     Ok(())

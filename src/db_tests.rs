@@ -276,7 +276,6 @@ fn sqlite_enforces_archive_schema_and_relations() {
         ("UPDATE shares SET is_main = 2", SQLITE_CONSTRAINT_CHECK),
         ("UPDATE shares SET is_block = 2", SQLITE_CONSTRAINT_CHECK),
         ("UPDATE shares SET round_complete = 2", SQLITE_CONSTRAINT_CHECK),
-        ("UPDATE shares SET finder_value = -1", SQLITE_CONSTRAINT_CHECK),
         ("UPDATE blocks SET status = 'final'", SQLITE_CONSTRAINT_CHECK),
         ("UPDATE blocks SET total_reward = -1", SQLITE_CONSTRAINT_CHECK),
         ("DELETE FROM shares", SQLITE_CONSTRAINT_FOREIGNKEY),
